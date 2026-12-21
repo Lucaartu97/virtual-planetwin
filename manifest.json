@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Planetwin Virtuali - Trascrittore",
+  "version": "2.2.0",
+  "description": "Trascrive PAL, AVV, data/ora, squadre, quote 1X2 e quote vincenti dei match virtuali di planetwin365.it",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage", "unlimitedStorage", "downloads"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Apri Risultati Virtuali" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.planetwin365.it/*"],
+      "js": ["inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.planetwin365.it/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

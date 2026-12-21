@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risultati Virtuali</title>
+<style>
+  :root {
+    --bg: #f6f6f3; --panel: #ffffff; --line: #e2e1dc; --text: #1c1c1a; --muted: #6d6c66;
+    --accent: #b97f00; --accent-bg: #fdb913; --sel: #fff4d1;
+    --c1: #2a78d6; --cx: #7a7a74; --c2: #d2553a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614; --panel: #1f1f1c; --line: #34342f; --text: #ecebe6; --muted: #9a9992;
+      --accent: #fdb913; --accent-bg: #fdb913; --sel: #3a3214;
+      --c1: #5b9cec; --cx: #a3a39c; --c2: #ec7a62;
+    }
+  }
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  .app { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: auto 1fr; height: 100%; }
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; }
+  header h1 span { color: var(--accent); }
+  .source { color: var(--muted); font-size: 13px; flex: 1; min-width: 160px; }
+  .btn { background: var(--accent-bg); color: #111; border: 0; border-radius: 6px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 500; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  .filters { padding: 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
+  .filters input, .filters select { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+  .list { overflow-y: auto; flex: 1; }
+  .item { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 9px 12px; cursor: pointer; }
+  .item:hover { background: var(--bg); }
+  .item.sel { background: var(--sel); }
+  .item small { color: var(--muted); display: block; }
+  .count { color: var(--muted); font-variant-numeric: tabular-nums; align-self: center; }
+  main { overflow: auto; padding: 20px 24px; min-width: 0; }
+  .empty { color: var(--muted); max-width: 520px; margin: 60px auto; text-align: center; }
+  .empty h2 { color: var(--text); font-size: 18px; }
+  h2.title { margin: 0 0 2px; font-size: 22px; }
+  .sub { color: var(--muted); margin-bottom: 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .tile .k { color: var(--muted); font-size: 12px; }
+  .tile .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tile .n { color: var(--muted); font-size: 12px; }
+  .bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); margin-bottom: 18px; }
+  .bar i { display: block; }
+  .scores { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-variant-numeric: tabular-nums; }
+  .chip b { margin-right: 6px; }
+  .chip span { color: var(--muted); }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  .tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; white-space: nowrap; }
+  th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.row { cursor: pointer; }
+  tr.row:hover { background: var(--bg); }
+  tr:last-child td { border-bottom: 0; }
+  .res { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .win { font-weight: 700; }
+  .o1 { color: var(--c1); } .ox { color: var(--cx); } .o2 { color: var(--c2); }
+  .badge { display: inline-block; min-width: 22px; text-align: center; border-radius: 4px; padding: 0 5px; color: #fff; font-weight: 700; }
+  .badge.o1 { background: var(--c1); } .badge.ox { background: var(--cx); } .badge.o2 { background: var(--c2); }
+  .detail td { background: var(--bg); white-space: normal; }
+  .markets { max-width: min(680px, 60vw); position: sticky; left: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 16px; }
+  .markets div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted var(--line); padding: 2px 0; }
+  .markets .m { color: var(--muted); }
+  .drop { outline: 2px dashed var(--accent); outline-offset: -8px; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 40vh 1fr; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <h1><span>●</span> Risultati Virtuali</h1>
+    <div class="source" id="source">Nessun dato caricato</div>
+    <label class="btn ghost" style="cursor:pointer">Carica file JSON
+      <input type="file" id="file" accept=".json,application/json" multiple hidden>
+    </label>
+  </header>
+  <aside>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Cerca squadra (es. Inter)">
+      <select id="canale"><option value="">Tutti i canali</option></select>
+      <select id="giorno"><option value="">Tutti i giorni</option></select>
+    </div>
+    <div class="list" id="list"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<script src="viewer.js"></script>
+</body>
+</html>
